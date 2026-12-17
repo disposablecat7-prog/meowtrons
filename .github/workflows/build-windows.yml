@@ -1,0 +1,38 @@
+name: Build Meowtron Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Rust helper, Electron, and React UI
+        run: npm run build
+
+      - name: Package Windows NSIS & Portable EXE
+        run: npm run dist:win
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Meowtron-Windows-EXE
+          path: |
+            dist/Meowtron-1.2.0-portable.exe
+            dist/Meowtron-1.2.0-x64-nsis.exe
