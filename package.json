@@ -1,0 +1,112 @@
+{
+  "name": "meowtron",
+  "version": "1.2.0",
+  "description": "Multi-instance isolated profile manager, system tray switcher, usage monitor, and QuickPrompt/QuickAsk overlay for Claude Desktop on Windows.",
+  "main": "dist-electron/main.js",
+  "author": "Meowtron",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"tsc -p electron/tsconfig.json --watch\"",
+    "build:rust": "cargo build --release --manifest-path native/Cargo.toml && node scripts/copy-native.js",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:rust && npm run build:electron && npm run build:renderer",
+    "build:ts-only": "npm run build:electron && npm run build:renderer",
+    "dist:win": "npm run build && electron-builder --win nsis portable --x64",
+    "dist:win:no-rust": "npm run build:ts-only && electron-builder --win nsis portable --x64",
+    "dist:dir": "npm run build && electron-builder --win dir --x64"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "lucide-react": "^0.460.0"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.1"
+  },
+  "build": {
+    "appId": "com.meowtron.claudemanager",
+    "productName": "Meowtron",
+    "copyright": "Copyright © 2026 Meowtron",
+    "asar": true,
+    "asarUnpack": [
+      "native/bin/**/*"
+    ],
+    "compression": "maximum",
+    "removePackageScripts": true,
+    "electronLanguages": [
+      "en-US",
+      "es",
+      "fr",
+      "de"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist-renderer/**/*",
+      "native/bin/**/*",
+      "package.json",
+      "!**/*.map",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/*.d.ts"
+    ],
+    "extraResources": [
+      {
+        "from": "native/bin",
+        "to": "native",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Meowtron"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}",
+      "unpackDirName": "MeowtronPortable"
+    }
+  }
+}
