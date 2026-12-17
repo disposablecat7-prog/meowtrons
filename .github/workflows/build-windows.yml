@@ -27,7 +27,7 @@ jobs:
         run: npm run build
 
       - name: Package Windows NSIS & Portable EXE
-        run: npm run dist:win
+        run: npx electron-builder --win nsis portable --x64 --publish never
 
       - name: Upload Windows EXE artifacts
         uses: actions/upload-artifact@v4
